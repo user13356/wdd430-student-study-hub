@@ -14,7 +14,12 @@ pnpm dev
 bun dev
 ```
 
+Local URL
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+
+Online URL
+Open [https://wdd430-student-study-hub.vercel.app/](https://wdd430-student-study-hub.vercel.app/) with your browser to see the result.
+
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
