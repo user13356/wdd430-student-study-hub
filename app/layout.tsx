@@ -1,5 +1,7 @@
+
 import "./globals.css";
 import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
 import { auth } from "@/auth";
 
 export default async function RootLayout({
@@ -11,11 +13,19 @@ export default async function RootLayout({
 
   return (
     <html lang="en">
-      <body>
-        {/* 👇 ONLY SHOW NAVBAR IF LOGGED IN */}
+      <body className="min-h-screen flex flex-col">
+
+        {/* Navbar - Only show if logged in */}
         {session && <Navbar />}
 
-        <div className="p-4">{children}</div>
+        {/* Main Page Content */}
+        <div className="p-4 flex-grow">
+          {children}
+        </div>
+
+        {/* Footer - Show on all pages */}
+        <Footer />
+
       </body>
     </html>
   );

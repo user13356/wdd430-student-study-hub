@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -17,10 +18,7 @@ export default function NotesPage() {
     try {
       const res = await fetch("/api/notes");
 
-      if (!res.ok) {
-        console.error("Failed to load notes");
-        return;
-      }
+      if (!res.ok) return;
 
       const data = await res.json();
       setNotes(data);
@@ -37,13 +35,8 @@ export default function NotesPage() {
 
     const res = await fetch("/api/notes", {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        title,
-        content,
-      }),
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title, content }),
     });
 
     if (!res.ok) {
@@ -53,14 +46,67 @@ export default function NotesPage() {
 
     setTitle("");
     setContent("");
+    loadNotes();
+  }
+
+  // Update title or content independently
+  async function updateNote(
+    note: Note,
+    field: "title" | "content",
+    value: string
+  ) {
+    const res = await fetch(`/api/notes/${note._id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        title: field === "title" ? value : note.title,
+        content: field === "content" ? value : note.content,
+      }),
+    });
+
+    if (!res.ok) {
+      alert("Failed to update note.");
+      return;
+    }
 
     loadNotes();
   }
 
-  async function deleteNote(id: string) {
-    const confirmed = confirm("Are you sure you want to delete this note?");
+  // Edit title
+  async function editTitle(note: Note) {
+    const newTitle = prompt("Edit note title:", note.title);
 
-    if (!confirmed) return;
+    if (newTitle === null) return;
+
+    await updateNote(note, "title", newTitle);
+  }
+
+  // Delete title
+  async function deleteTitle(note: Note) {
+    if (!confirm("Are you sure you want to delete this title?")) return;
+
+    await updateNote(note, "title", "");
+  }
+
+  // Edit description
+  async function editContent(note: Note) {
+    const newContent = prompt("Edit note description:", note.content);
+
+    if (newContent === null) return;
+
+    await updateNote(note, "content", newContent);
+  }
+
+  // Delete description
+  async function deleteContent(note: Note) {
+    if (!confirm("Are you sure you want to delete this description?")) return;
+
+    await updateNote(note, "content", "");
+  }
+
+  // Delete entire note
+  async function deleteNote(id: string) {
+    if (!confirm("Are you sure you want to delete this entire note?")) return;
 
     const res = await fetch(`/api/notes/${id}`, {
       method: "DELETE",
@@ -68,32 +114,6 @@ export default function NotesPage() {
 
     if (!res.ok) {
       alert("Failed to delete note.");
-      return;
-    }
-
-    loadNotes();
-  }
-
-  async function editNote(note: Note) {
-    const newTitle = prompt("Edit title", note.title);
-    if (newTitle === null) return;
-
-    const newContent = prompt("Edit content", note.content);
-    if (newContent === null) return;
-
-    const res = await fetch(`/api/notes/${note._id}`, {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        title: newTitle,
-        content: newContent,
-      }),
-    });
-
-    if (!res.ok) {
-      alert("Failed to update note.");
       return;
     }
 
@@ -143,23 +163,55 @@ export default function NotesPage() {
               key={note._id}
               className="border rounded p-4 mb-4 shadow"
             >
-              <h2 className="text-lg font-bold">{note.title}</h2>
+              {/* Note Title */}
+              <h2 className="text-lg font-bold">
+                {note.title || "No title"}
+              </h2>
 
-              <p className="mt-2">{note.content}</p>
-
-              <div className="flex gap-3 mt-4">
+              <div className="flex gap-3 mt-2">
                 <button
-                  onClick={() => editNote(note)}
+                  onClick={() => editTitle(note)}
                   className="bg-yellow-500 text-white px-4 py-2 rounded hover:bg-yellow-600"
                 >
                   Edit
                 </button>
 
                 <button
-                  onClick={() => deleteNote(note._id)}
+                  onClick={() => deleteTitle(note)}
                   className="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700"
                 >
                   Delete
+                </button>
+              </div>
+
+              {/* Note Description */}
+              <p className="mt-4">
+                {note.content || "No description"}
+              </p>
+
+              <div className="flex gap-3 mt-2">
+                <button
+                  onClick={() => editContent(note)}
+                  className="bg-yellow-500 text-white px-4 py-2 rounded hover:bg-yellow-600"
+                >
+                  Edit
+                </button>
+
+                <button
+                  onClick={() => deleteContent(note)}
+                  className="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700"
+                >
+                  Delete
+                </button>
+              </div>
+
+              {/* Delete Entire Note */}
+              <div className="border-t mt-4 pt-3">
+                <button
+                  onClick={() => deleteNote(note._id)}
+                  className="bg-red-800 text-white px-4 py-2 rounded hover:bg-red-900"
+                >
+                  Delete Entire Note
                 </button>
               </div>
             </div>
