@@ -4,7 +4,7 @@ import { auth } from "@/auth";
 export default async function Navbar() {
   const session = await auth();
 
-  //  If NOT logged in, show nothing
+  //  If NOT logged in, show nothing, require register of user to access own login. 
   if (!session) return null;
 
   return (
