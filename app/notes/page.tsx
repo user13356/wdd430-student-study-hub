@@ -49,7 +49,6 @@ export default function NotesPage() {
     loadNotes();
   }
 
-  // Update title or content independently
   async function updateNote(
     note: Note,
     field: "title" | "content",
@@ -72,7 +71,6 @@ export default function NotesPage() {
     loadNotes();
   }
 
-  // Edit title
   async function editTitle(note: Note) {
     const newTitle = prompt("Edit note title:", note.title);
 
@@ -81,14 +79,12 @@ export default function NotesPage() {
     await updateNote(note, "title", newTitle);
   }
 
-  // Delete title
   async function deleteTitle(note: Note) {
     if (!confirm("Are you sure you want to delete this title?")) return;
 
     await updateNote(note, "title", "");
   }
 
-  // Edit description
   async function editContent(note: Note) {
     const newContent = prompt("Edit note description:", note.content);
 
@@ -97,14 +93,12 @@ export default function NotesPage() {
     await updateNote(note, "content", newContent);
   }
 
-  // Delete description
   async function deleteContent(note: Note) {
     if (!confirm("Are you sure you want to delete this description?")) return;
 
     await updateNote(note, "content", "");
   }
 
-  // Delete entire note
   async function deleteNote(id: string) {
     if (!confirm("Are you sure you want to delete this entire note?")) return;
 
@@ -124,29 +118,34 @@ export default function NotesPage() {
     loadNotes();
   }, []);
 
+  const buttonFocus =
+    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700";
+
   return (
-    <main className="p-6 max-w-3xl mx-auto">
+    <main className="p-6 max-w-3xl mx-auto text-gray-900 dark:text-gray-100">
       <h1 className="text-2xl font-bold">My Notes</h1>
 
       {/* Create Note */}
-      <div className="mt-6 border rounded p-4 shadow">
+      <div className="mt-6 border border-gray-300 dark:border-gray-600 rounded p-4 shadow">
         <input
-          className="border p-2 w-full rounded"
+          className="border border-gray-400 dark:border-gray-500 p-2 w-full rounded bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-600 dark:placeholder-gray-300"
           placeholder="Title"
+          aria-label="Note title"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
         />
 
         <textarea
-          className="border p-2 w-full rounded mt-3"
+          className="border border-gray-400 dark:border-gray-500 p-2 w-full rounded mt-3 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-600 dark:placeholder-gray-300"
           placeholder="Content"
+          aria-label="Note content"
           rows={4}
           value={content}
           onChange={(e) => setContent(e.target.value)}
         />
 
         <button
-          className="bg-blue-600 text-white px-4 py-2 rounded mt-3 hover:bg-blue-700"
+          className={`bg-blue-700 text-white px-4 py-2 rounded mt-3 hover:bg-blue-800 ${buttonFocus}`}
           onClick={createNote}
         >
           Add Note
@@ -156,60 +155,62 @@ export default function NotesPage() {
       {/* Notes List */}
       <div className="mt-8">
         {notes.length === 0 ? (
-          <p className="text-gray-500">You have no notes yet.</p>
+          <p className="text-gray-700 dark:text-gray-200">
+            You have no notes yet.
+          </p>
         ) : (
           notes.map((note) => (
             <div
               key={note._id}
-              className="border rounded p-4 mb-4 shadow"
+              className="border border-gray-300 dark:border-gray-600 rounded p-4 mb-4 shadow"
             >
               {/* Note Title */}
-              <h2 className="text-lg font-bold">
+              <h2 className="text-lg font-bold text-gray-900 dark:text-white">
                 {note.title || "No title"}
               </h2>
 
               <div className="flex gap-3 mt-2">
                 <button
                   onClick={() => editTitle(note)}
-                  className="bg-yellow-500 text-white px-4 py-2 rounded hover:bg-yellow-600"
+                  className={`bg-amber-700 text-white px-4 py-2 rounded hover:bg-amber-800 ${buttonFocus}`}
                 >
                   Edit
                 </button>
 
                 <button
                   onClick={() => deleteTitle(note)}
-                  className="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700"
+                  className={`bg-red-700 text-white px-4 py-2 rounded hover:bg-red-800 ${buttonFocus}`}
                 >
                   Delete
                 </button>
               </div>
 
               {/* Note Description */}
-              <p className="mt-4">
+              <p className="mt-4 text-gray-900 dark:text-gray-100">
                 {note.content || "No description"}
               </p>
 
               <div className="flex gap-3 mt-2">
                 <button
                   onClick={() => editContent(note)}
-                  className="bg-yellow-500 text-white px-4 py-2 rounded hover:bg-yellow-600"
+                  className={`bg-amber-700 text-white px-4 py-2 rounded hover:bg-amber-800 ${buttonFocus}`}
                 >
                   Edit
                 </button>
 
                 <button
                   onClick={() => deleteContent(note)}
-                  className="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700"
+                  className={`bg-red-700 text-white px-4 py-2 rounded hover:bg-red-800 ${buttonFocus}`}
                 >
                   Delete
                 </button>
               </div>
 
               {/* Delete Entire Note */}
-              <div className="border-t mt-4 pt-3">
+              <div className="border-t border-gray-300 dark:border-gray-600 mt-4 pt-3">
                 <button
                   onClick={() => deleteNote(note._id)}
-                  className="bg-red-800 text-white px-4 py-2 rounded hover:bg-red-900"
+                  className={`bg-red-800 text-white px-4 py-2 rounded hover:bg-red-900 ${buttonFocus}`}
                 >
                   Delete Entire Note
                 </button>
